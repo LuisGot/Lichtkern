@@ -1,0 +1,46 @@
+{
+  "name": "lichtkern",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Author editable models, games, graphics and films in TypeScript with Blender and Babylon.js.",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./track": "./dist/track.js",
+    "./capture": "./dist/capture.js"
+  },
+  "browser": {
+    "./dist/kernel.js": "./dist/wasm/kernel.js"
+  },
+  "bin": {
+    "lichtkern": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "examples/*.ts",
+    "guide/*.md",
+    "guide/art/*.png"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "tsc -p test && node --test --test-concurrency=2 test/*.test.ts"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@babylonjs/loaders": "9.40.0",
+    "@types/node": "^26.6.12",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "acorn": "^8.19.2",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}

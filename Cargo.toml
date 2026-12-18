@@ -1,0 +1,47 @@
+[package]
+name = "lichtkern-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "core/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+num-traits = "0.2"
+bytemuck = { version = "1", features = ["derive"] }
+glam = { version = "0.34", features = ["bytemuck"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+napi = { version = "3", features = ["napi6"] }
+napi-derive = "3"
+glam = { version = "0.34", features = ["serde"] }
+anyhow = "1"
+bevy_mikktspace = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+lyon_tessellation = "1"
+lyon_extra = "1.1"
+rustybuzz = "0.20"
+fontdb = "0.24"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+meshopt = "0.7"
+tempfile = "3"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# wasm-bindgen needs the target_features section.
+[profile.wasm]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

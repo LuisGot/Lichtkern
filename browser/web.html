@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lichtkern</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111214;color:#f8f6f1;font:14px/1.5 system-ui;overflow:hidden}
+main{position:fixed;inset:0;display:grid;grid-template:100% / 100%;place-items:center}
+canvas{width:100%;height:100%;object-fit:contain;touch-action:none;outline:0}
+output{position:absolute;background:#202021eb;padding:10px 16px;border-radius:12px;max-width:min(38rem,92vw);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+output:empty{display:none}
+button[data-take]{position:fixed;right:16px;top:16px;z-index:10;padding:8px 14px;border:1px solid #fff4;border-radius:20px;background:#171719eb;color:white;font:inherit;cursor:pointer}
+output[data-pick]{left:1.25rem;bottom:1.25rem;padding:10px 14px;font:13px/1.6 ui-monospace,monospace;pointer-events:none;border-radius:6px}
+</style>
+</head>
+<body>
+<main><canvas tabindex="0" aria-label="Interactive scene"></canvas><output role="status">Starting WebGPU…</output></main>
+<script id="scene" type="application/octet-stream">__SCENE__</script>
+<script id="settings" type="application/json">__SETTINGS__</script>
+__SCRIPTS__
+</body>
+</html>
