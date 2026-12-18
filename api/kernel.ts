@@ -26,5 +26,5 @@ let instance: Kernels | undefined
 
 /** Load the Node binding only for scenes using a numerical kernel. */
 export function kernel(): Kernels {
-  return (instance ??= createRequire(import.meta.url)("./core.node"))
+  return (instance ??= createRequire(import.meta.url)(`./${process.platform}-${process.arch}.node`))
 }

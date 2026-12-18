@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "repository": "github:LuisGot/Lichtkern",
   "description": "Author editable models, games, graphics and films in TypeScript with Blender and Babylon.js.",
   "type": "module",
   "exports": {

@@ -1,10 +1,10 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { createRequire } from "node:module"
 import { readFileSync } from "node:fs"
+import { kernel } from "../dist/kernel.js"
 import * as wasm from "../dist/wasm/core.js"
 
-const native: typeof wasm = createRequire(import.meta.url)("../dist/core.node")
+const native = kernel()
 wasm.initSync({ module: readFileSync(new URL("../dist/wasm/core_bg.wasm", import.meta.url)) })
 
 test("a water impulse evolves identically in native and browser memory", () => {
@@ -222,14 +222,13 @@ test("the topmost visible texel owns the pick, even on a translucent edge", () =
   }
 })
 
-test("ID analysis picks a real texel nearest the center of each visible region", async () => {
-  const { kernel } = await import("../dist/kernel.js")
+test("ID analysis picks a real texel nearest the center of each visible region", () => {
   const data = new Uint8Array(5 * 3 * 4)
   for (let i = 0; i < 15; i++) data.set([1, 0, 0, 255], 4 * i)
   data.set([2, 0, 0, 255], 4 * 7)
   data.set([3, 0, 0, 255], 4 * 14)
   data[3] = 127
-  const hits = kernel().mask(data, 5, 2)
+  const hits = native.mask(data, 5, 2)
   assert.deepEqual(
     hits.map(({ index, pixels, area, at }) => ({ index, pixels, area, at })),
     [
@@ -240,7 +239,7 @@ test("ID analysis picks a real texel nearest the center of each visible region",
   assert.deepEqual([...data.slice(4, 8)], [...hits[0].idRgb, 255])
   assert.deepEqual([...data.slice(-4)], [0, 0, 0, 0])
   assert.deepEqual([...data.slice(0, 4)], [0, 0, 0, 0])
-  assert.throws(() => kernel().mask(data, 4, 2), /width/)
+  assert.throws(() => native.mask(data, 4, 2), /width/)
 })
 
 test("particle frames keep fractional ticks and include only living drops in the bounds", () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { copyFileSync } from "node:fs"
+import { copyFileSync, mkdirSync } from "node:fs"
 import { homedir } from "node:os"
 import { delimiter, join } from "node:path"
 
@@ -35,6 +35,10 @@ const native =
     ? ["rustc", "--locked", "--release", "--lib", "--", "-C", "link-arg=-Wl,-install_name,@rpath/core.node"]
     : ["build", "--locked", "--release"]
 execFileSync("cargo", native, options)
+mkdirSync("dist", { recursive: true })
+copyFileSync(join(folder, "release", library), `dist/${process.platform}-${process.arch}.node`)
+if (import.meta.main && process.argv[2] === "--native-only") process.exit(0)
+
 execFileSync("cargo", ["build", "--locked", "--profile", "wasm", "--target", target], options)
 execFileSync(
   "wasm-bindgen",
@@ -53,4 +57,3 @@ execFileSync(
 )
 
 copyFileSync("browser/kernel.js", "dist/wasm/kernel.js")
-copyFileSync(join(folder, "release", library), join("dist", "core.node"))

@@ -8,7 +8,7 @@ import { glbJSON, api, run, workspace } from "./fixture.ts"
 
 test("release binaries and the embedded player omit the builder's home directory", () => {
   const local = homedir() + sep
-  for (const path of ["dist/core.node", "dist/wasm/core_bg.wasm"]) {
+  for (const path of [`dist/${process.platform}-${process.arch}.node`, "dist/wasm/core_bg.wasm"]) {
     assert.equal(readFileSync(path).includes(local), false, path)
   }
   for (const page of ["dist/babylon.html", "dist/babylon.js", "dist/compact.js"])

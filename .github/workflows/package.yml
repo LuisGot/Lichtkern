@@ -1,0 +1,69 @@
+name: Package
+on:
+  push:
+    branches: [main]
+    paths-ignore: &docs ['**/*.md', 'guide/art/*.png']
+  pull_request: { paths-ignore: *docs }
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+jobs:
+  native:
+    if: &release github.event_name == 'workflow_dispatch'
+    strategy: &targets
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04-arm, macos-15, macos-15-intel, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: node scripts/compiler.mjs --native-only
+      - uses: &upload actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: 'native-${{ matrix.os }}', path: 'dist/*.node', if-no-files-found: error, retention-days: 1 }
+
+  package:
+    needs: native
+    if: ${{ !cancelled() && !failure() }} # Also run when native was skipped.
+    runs-on: ubuntu-22.04
+    steps:
+      - *checkout
+      - *node
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with: { tool: wasm-bindgen@0.2.130, fallback: none }
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --locked
+      - run: node_modules/.bin/tsc -p test
+      - if: *release
+        uses: &download actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: 'native-*', path: dist, merge-multiple: true }
+      - if: *release
+        run: ls dist/{darwin,linux,win32}-{arm64,x64}.node
+      - run: npm pkg delete private && npm pack
+      - &test
+        shell: bash
+        run: |
+          test "$(node -p 'process.arch.toUpperCase()')" = "$RUNNER_ARCH"
+          bash test/package.sh lichtkern-*.tgz
+      - if: *release
+        uses: *upload
+        with: { name: package, path: 'lichtkern-*.tgz', retention-days: 1 }
+
+  install:
+    if: *release
+    needs: package
+    strategy: *targets
+    runs-on: ${{ matrix.os }}
+    steps:
+      - *checkout
+      - *node
+      - uses: *download
+        with: { name: package }
+      - *test
