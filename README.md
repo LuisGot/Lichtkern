@@ -2,28 +2,32 @@
 
 **One TypeScript scene for games, motion graphics, films and editable 3D models.**
 
-Play offline in Babylon.js. Record a take and render it in Blender with Cycles or EEVEE. Pick a surface to find its source line, or give an agent the same information as JSON.
+Play offline in Babylon.js. Record a take and render it in Blender. Give agents part names and source locations as JSON.
 
-[Setup](guide/README.md#setup) · [Examples](examples) · [Guide](guide/README.md) · [MIT](LICENSE)
+[npm](https://www.npmjs.com/package/lichtkern) · [Examples](examples) · [Guide](guide/README.md#modeling) · [Build from source](guide/README.md#setup) · [MIT](LICENSE)
+
+```sh
+npm install lichtkern
+```
 
 ## Animate a slider
 
-Save as `scene.ts` in the checkout.
+Save as `scene.mts` (Node.js 24+).
 
 ```ts
 import { metal, model, smooth } from "lichtkern"
 
-export default model({ unit: "mm", duration: 2, background: "studio" })
-  .box([70, 124, 10], { name: "Body", bevel: 3, material: metal() })
+export default model({ unit: "mm", duration: 2 })
+  .rect([70, 124], { name: "Body", depth: 10, bevel: 3, material: metal() })
   .box([6, 74, 1], { name: "Rail", z: 5.5, color: "#101214" })
-  .box([25, 14, 8], { name: "Knob", y: smooth(-29, 29), z: 10, bevel: 1.5 })
+  .rect([25, 14], { name: "Knob", depth: 8, bevel: 1.5, y: smooth(-29, 29), z: 10 })
 ```
 
-[Build Lichtkern](guide/README.md#setup) and install Blender. Run `node dist/cli.js preview scene.ts`, open the printed URL and Alt-click the knob. Change its bevel and save.
+Run `npx lichtkern preview scene.mts` and open the printed URL. Alt-click the knob to find its source line. Change its bevel and save.
 
 ```sh
-node dist/cli.js inspect scene.ts --find Knob --json --fields path,source
-node dist/cli.js build scene.ts slider.glb slider.blend viewer.html still.png --frame 30
+npx lichtkern inspect scene.mts --find Knob --json --fields path,source
+npx lichtkern build scene.mts slider.glb viewer.html
 ```
 
 Scene files run as local programs. Use trusted sources.
